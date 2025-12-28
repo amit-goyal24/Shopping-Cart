@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Shopping Cart</title>
+
+<style>
+:root{
+  --bg:#f4f7fb;
+  --box:#fff;
+  --text:#000;
+  --blue:#0d6efd;
+}
+
+.dark{
+  --bg:#121212;
+  --box:#1e1e1e;
+  --text:#fff;
+}
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  padding:10px 20px;
+}
+
+.products{
+  display:flex;
+  flex-wrap:wrap;
+  gap:15px;
+  padding:20px;
+  transition:0.3s;
+}
+
+.products.shift{
+  margin-right:260px;
+}
+
+.card{
+  width:180px;
+  background:var(--box);
+  padding:10px;
+  text-align:center;
+}
+
+img{
+  width:100%;
+  height:120px;
+  object-fit:cover;
+}
+
+button{
+  background:var(--blue);
+  color:#fff;
+  border:none;
+  padding:5px 10px;
+  cursor:pointer;
+}
+
+.cartBtn{
+  position:relative;
+  cursor:pointer;
+  font-size:25px;
+  margin-right: 20px;
+}
+
+.count{
+  position:absolute;
+  top:-8px;
+  right:-8px;
+  background:red;
+  color:#fff;
+  border-radius:50%;
+  padding:2px 6px;
+  font-size:12px;
+}
+
+.cart{
+  position:fixed;
+  top:0;
+  right:-240px;
+  width:240px;
+  height:100%;
+  background:var(--box);
+  padding:15px;
+  transition:0.3s;
+  overflow:auto;
+}
+
+.cart.show{
+  right:0px;
+}
+
+.total{
+  margin-top:10px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+  <button onclick="toggle()">Dark / Light</button>
+
+  <div class="cartBtn" onclick="openCart()">
+    🛒 <span class="count" id="count">0</span>
+  </div>
+</div>
+
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+  <h3 style="display:flex;justify-content:space-between;align-items:center;">
+    Your Cart
+    <span onclick="closeCart()" style="cursor:pointer;">❌</span>
+  </h3>
+
+  <div id="items"></div>
+  <div class="total" id="total">Total: ₹0</div>
+</div>
+
+<script>
+let data=[
+  {id:1,name:"Health - Protein Powder",price:500,
+   img:"https://images.unsplash.com/photo-1599058917212-d750089bc07e"},
+
+  {id:2,name:"Health - Digital Thermometer",price:350,
+   img:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5"},
+
+  {id:3,name:"Study - Notebook",price:120,
+   img:"https://images.unsplash.com/photo-1512820790803-83ca734da794"},
+
+  {id:4,name:"Study - Pen Set",price:80,
+   img:"https://images.unsplash.com/photo-1588776814546-1ffcf47267a5"},
+
+  {id:5,name:"Fashion - T Shirt",price:700,
+   img:"https://images.unsplash.com/photo-1520975916090-3105956dac38"},
+
+  {id:6,name:"Fashion - Jeans",price:1200,
+   img:"https://images.unsplash.com/photo-1541099649105-f69ad21f3246"},
+
+  {id:7,name:"Makeup - Lipstick",price:450,
+   img:"https://images.unsplash.com/photo-1586495777744-4413f21062fa"},
+
+  {id:8,name:"Makeup - Face Cream",price:600,
+   img:"https://images.unsplash.com/photo-1596462502278-27bfdc403348"}
+]
+
+let cart=[]
+let products=document.getElementById("products")
+let cartBox=document.getElementById("cart")
+let items=document.getElementById("items")
+let count=document.getElementById("count")
+let totalBox=document.getElementById("total")
+
+data.forEach(p=>{
+  let d=document.createElement("div")
+  d.className="card"
+  d.innerHTML=
+    `<img src="${p.img}">
+     <p>${p.name}</p>
+     <p>₹${p.price}</p>
+     <button>Add</button>`
+  d.querySelector("button").onclick=()=>add(p)
+  products.appendChild(d)
+})
+
+function add(p){
+  let i=cart.find(x=>x.id===p.id)
+  i ? i.qty++ : cart.push({...p,qty:1})
+  draw()
+}
+
+function draw(){
+  items.innerHTML=""
+  let q=0,sum=0
+
+  cart.forEach(x=>{
+    q+=x.qty
+    sum+=x.price*x.qty
+    items.innerHTML+=
+      `${x.name}<br>
+       ₹${x.price} | Qty ${x.qty}
+       <button onclick="inc(${x.id})">+</button>
+       <button onclick="del(${x.id})">x</button><br><br>`
+  })
+
+  count.innerText=q
+  totalBox.innerText="Total: ₹"+sum
+}
+
+function inc(id){
+  cart.find(x=>x.id===id).qty++
+  draw()
+}
+
+function del(id){
+  cart=cart.filter(x=>x.id!==id)
+  draw()
+}
+
+function openCart(){
+  cartBox.classList.add("show")
+  products.classList.add("shift")
+}
+
+function closeCart(){
+  cartBox.classList.remove("show")
+  products.classList.remove("shift")
+}
+
+function toggle(){
+  document.body.classList.toggle("dark")
+}
+</script>
+
+</body>
+</html>
